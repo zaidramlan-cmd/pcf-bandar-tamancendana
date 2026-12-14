@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Antropometri Kanak-kanak PCF</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: #f0f4f8; color: #1e293b; padding: 20px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header { background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 24px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; box-shadow: 0 4px 6px rgba(2, 132, 199, 0.2); }
+    header h1 { font-size: 22px; font-weight: 700; }
+    header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    .btn { background: #ffffff; color: #0369a1; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s; }
+    .btn:hover { background: #e0f2fe; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); border-left: 4px solid #0284c7; }
+    .card h3 { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card .number { font-size: 28px; font-weight: bold; color: #0f172a; margin-top: 8px; }
+    .card .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .filter-bar { display: flex; gap: 12px; margin-bottom: 15px; flex-wrap: wrap; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .filter-bar input, .filter-bar select { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; }
+    .filter-bar input { flex: 2; min-width: 250px; }
+    .filter-bar select { flex: 1; min-width: 150px; }
+    .info-had { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+    .table-wrap { overflow-x: auto; background: white; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); max-height: 550px; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    th { background-color: #f8fafc; color: #475569; font-weight: 600; position: sticky; top: 0; z-index: 1; }
+    tr:hover { background-color: #f8fafc; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .bg-green { background: #d1fae5; color: #065f46; }
+    .bg-yellow { background: #fef3c7; color: #92400e; }
+    .bg-red { background: #fee2e2; color: #991b1b; }
+    .bg-gray { background: #e2e8f0; color: #334155; }
+    #status-sync { font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
+    .modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 750px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .modal-footer { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>Profil Antropometri Kanak-kanak PCF</h1>
+        <p>Pangkalan Data Pemantauan Pertumbuhan • <span id="status-sync">Memuatkan data...</span></p>
+      </div>
+      <button class="btn" onclick="bukaModal()">+ Tambah Rekod Baharu</button>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Jumlah Kanak-kanak</h3>
+        <div class="number" id="stat-jumlah">0</div>
+        <div class="sub">Individu unik (rekod sah terakhir)</div>
+      </div>
+      <div class="card" style="border-left-color: #10b981;">
+        <h3>Status Berat (Terkini)</h3>
+        <div id="pecahan-berat" style="margin-top: 10px; font-size: 13px; line-height: 1.6;">-</div>
+      </div>
+      <div class="card" style="border-left-color: #8b5cf6;">
+        <h3>Status Tinggi (Terkini)</h3>
+        <div id="pecahan-tinggi" style="margin-top: 10px; font-size: 13px; line-height: 1.6;">-</div>
+      </div>
+      <div class="card" style="border-left-color: #f59e0b;">
+        <h3>Status BMI (Terkini)</h3>
+        <div id="pecahan-bmi" style="margin-top: 10px; font-size: 13px; line-height: 1.6;">-</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="carian" placeholder="Cari Nama, No. MYKID, atau ZON..." oninput="paparJadual()">
+      <select id="tapis-zon" onchange="paparJadual()"><option value="Semua">Semua Zon</option></select>
+      <select id="tapis-tahun" onchange="paparJadual()"><option value="Semua">Semua Tahun</option></select>
+      <select id="tapis-bmi" onchange="paparJadual()"><option value="Semua">Semua Status BMI</option></select>
+    </div>
+
+    <div class="info-had" id="info-had"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tahun</th>
+            <th>ZON</th>
+            <th>Nama</th>
+            <th>No MYKID</th>
+            <th>Etnik</th>
+            <th>Jantina</th>
+            <th>Tarikh Lahir</th>
+            <th>Tarikh Mula PCFB</th>
+            <th>Tarikh Tutup PCFB</th>
+            <th>Tarikh Timbang</th>
+            <th>Umur</th>
+            <th>Berat (kg)</th>
+            <th>Status Berat</th>
+            <th>Tinggi (cm)</th>
+            <th>Status Tinggi</th>
+            <th>BMI</th>
+            <th>Status BMI</th>
+          </tr>
+        </thead>
+        <tbody id="senarai-rekod"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="modal" id="modal-rekod">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Tambah Rekod Antropometri Baharu</h3>
+        <button onclick="tutupModal()" style="border:none;background:none;font-size:18px;cursor:pointer;">&times;</button>
+      </div>
+      <form id="borang-rekod" onsubmit="simpanRekod(event)">
+        <div class="form-grid">
+          <div class="form-group"><label>Tahun</label><input type="text" id="f-tahun" value="2026" required></div>
+          <div class="form-group"><label>ZON</label><input type="text" id="f-zon" required></div>
+          <div class="form-group"><label>Nama Penuh</label><input type="text" id="f-nama" required></div>
+          <div class="form-group"><label>No MYKID</label><input type="text" id="f-mykid" required></div>
+          <div class="form-group"><label>Etnik</label><input type="text" id="f-etnik"></div>
+          <div class="form-group"><label>Jantina</label>
+            <select id="f-jantina"><option value="Lelaki">Lelaki</option><option value="Perempuan">Perempuan</option></select>
+          </div>
+          <div class="form-group"><label>Tarikh Lahir</label><input type="date" id="f-tlahir"></div>
+          <div class="form-group"><label>Tarikh Mula PCFB</label><input type="date" id="f-tmula"></div>
+          <div class="form-group"><label>Tarikh Tutup PCFB</label><input type="date" id="f-ttutup"></div>
+          <div class="form-group"><label>Tarikh Timbang</label><input type="date" id="f-ttimbang"></div>
+          <div class="form-group"><label>Umur</label><input type="text" id="f-umur" placeholder="Cth: 48 bulan / 4 Tahun"></div>
+          <div class="form-group"><label>Berat Badan (kg)</label><input type="number" step="0.01" id="f-berat" oninput="kiraBmiAuto()" required></div>
+          <div class="form-group"><label>Status Berat</label><input type="text" id="f-s-berat" placeholder="Cth: Normal / Kurang Berat"></div>
+          <div class="form-group"><label>Ukuran Tinggi (cm)</label><input type="number" step="0.1" id="f-tinggi" oninput="kiraBmiAuto()" required></div>
+          <div class="form-group"><label>Status Tinggi</label><input type="text" id="f-s-tinggi" placeholder="Cth: Normal / Bantut"></div>
+          <div class="form-group"><label>BMI (Auto)</label><input type="text" id="f-bmi" readonly></div>
+          <div class="form-group"><label>Status BMI</label><input type="text" id="f-s-bmi" placeholder="Cth: Normal / Susut"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" style="background:#e2e8f0;color:#334155;" onclick="tutupModal()">Batal</button>
+          <button type="submit" class="btn" style="background:#0284c7;color:white;">Simpan ke Google Sheets</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzU8gHEbdXlaJjvixn-3IIj4p25ds__Qjs6VZA4kVT1v2y0RsxXjp2JOhEgMJH_ra3IEQ/exec";
+    let semuaData = [];
+
+    function warnaBadge(teks) {
+      if (!teks) return "bg-gray";
+      const t = teks.toLowerCase();
+      if (t.includes("normal")) return "bg-green";
+      if (t.includes("susut") || t.includes("kurang") || t.includes("bantut") || t.includes("risiko")) return "bg-yellow";
+      if (t.includes("obes") || t.includes("lebih") || t.includes("teruk")) return "bg-red";
+      return "bg-gray";
+    }
+
+    async function muatData() {
+      const statusEl = document.getElementById("status-sync");
+      statusEl.textContent = "Menyegerak data...";
+      try {
+        const res = await fetch(SCRIPT_URL);
+        semuaData = await res.json();
+        semuaData.reverse();
+        isiPilihanPenapis();
+        paparJadual();
+        statusEl.textContent = `Tersambung (${semuaData.length} rekod)`;
+      } catch (err) {
+        statusEl.textContent = "Ralat sambungan (Semak URL)";
+        console.error(err);
+      }
+    }
+
+    function isiPilihanPenapis() {
+      const setZon = new Set(), setTahun = new Set(), setBmi = new Set();
+      semuaData.forEach(d => {
+        if (d.zon) setZon.add(d.zon);
+        if (d.tahun) setTahun.add(d.tahun);
+        if (d.statusBmi) setBmi.add(d.statusBmi);
+      });
+      kemasKiniSelect("tapis-zon", setZon, "Semua Zon");
+      kemasKiniSelect("tapis-tahun", setTahun, "Semua Tahun");
+      kemasKiniSelect("tapis-bmi", setBmi, "Semua Status BMI");
+    }
+
+    function kemasKiniSelect(id, setNilai, labelAsal) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = `<option value="Semua">${labelAsal}</option>`;
+      [...setNilai].sort().forEach(val => {
+        sel.innerHTML += `<option value="${val}">${val}</option>`;
+      });
+    }
+
+    // Fungsi pembantu untuk menukar teks tarikh (dd/mm/yyyy atau yyyy-mm-dd) kepada nilai masa supaya boleh dibandingkan
+    function nilaiTarikh(teksTarikh) {
+      if (!teksTarikh) return 0;
+      const t = teksTarikh.trim();
+      if (t.includes("/")) {
+        const bahagian = t.split("/");
+        if (bahagian.length === 3) {
+          // Format DD/MM/YYYY
+          return new Date(`${bahagian[2]}-${bahagian[1]}-${bahagian[0]}`).getTime() || 0;
+        }
+      }
+      return new Date(t).getTime() || 0;
+    }
+
+    // Fungsi pembantu untuk memaparkan senarai pecahan status di dalam kad
+    function paparPecahan(idElemen, objekKiraan) {
+      const el = document.getElementById(idElemen);
+      const senarai = Object.entries(objekKiraan);
+      if (senarai.length === 0) {
+        el.innerHTML = "<span style='color:#94a3b8;'>Tiada rekod</span>";
+        return;
+      }
+      el.innerHTML = senarai
+        .sort((a, b) => b[1] - a[1])
+        .map(([status, jumlah]) => `
+          <div style="display:flex; justify-content:space-between; border-bottom:1px dashed #f1f5f9; padding:2px 0;">
+            <span>${status}</span>
+            <strong>${jumlah}</strong>
+          </div>
+        `).join("");
+    }
+
+    // Fungsi menukar teks tarikh (dd/mm/yyyy atau yyyy-mm-dd) kepada nilai masa
+    function nilaiTarikh(teksTarikh) {
+      if (!teksTarikh) return 0;
+      const t = teksTarikh.trim();
+      if (t.includes("/")) {
+        const bahagian = t.split("/");
+        if (bahagian.length === 3) {
+          return new Date(`${bahagian[2]}-${bahagian[1]}-${bahagian[0]}`).getTime() || 0;
+        }
+      }
+      return new Date(t).getTime() || 0;
+    }
+
+    // Fungsi menyemak sama ada rekod sah (bukan kosong dan bukan "Tidak hadir")
+    function adalahRekodSah(d) {
+      const semakMedan = [
+        d.berat, d.tinggi, d.bmi,
+        d.statusBerat, d.statusTinggi, d.statusBmi
+      ].map(v => (v || "").toString().trim().toLowerCase());
+
+      // Abaikan jika mana-mana ruangan mengandungi "tidak hadir"
+      if (semakMedan.some(teks => teks.includes("tidak hadir"))) {
+        return false;
+      }
+
+      // Abaikan jika berat, tinggi, atau status BMI kosong / sekadar tanda "-"
+      const beratKosong = !semakMedan[0] || semakMedan[0] === "-";
+      const tinggiKosong = !semakMedan[1] || semakMedan[1] === "-";
+      const statusKosong = (!semakMedan[3] || semakMedan[3] === "-") && 
+                           (!semakMedan[4] || semakMedan[4] === "-") && 
+                           (!semakMedan[5] || semakMedan[5] === "-");
+
+      if (beratKosong || tinggiKosong || statusKosong) {
+        return false;
+      }
+
+      return true;
+    }
+
+    // Fungsi memaparkan pecahan status di dalam kad
+    function paparPecahan(idElemen, objekKiraan) {
+      const el = document.getElementById(idElemen);
+      const senarai = Object.entries(objekKiraan);
+      if (senarai.length === 0) {
+        el.innerHTML = "<span style='color:#94a3b8;'>Tiada rekod sah</span>";
+        return;
+      }
+      el.innerHTML = senarai
+        .sort((a, b) => b[1] - a[1])
+        .map(([status, jumlah]) => `
+          <div style="display:flex; justify-content:space-between; border-bottom:1px dashed #f1f5f9; padding:2px 0;">
+            <span>${status}</span>
+            <strong>${jumlah}</strong>
+          </div>
+        `).join("");
+    }
+
+    function paparJadual() {
+      const cari = document.getElementById("carian").value.toLowerCase();
+      const fZon = document.getElementById("tapis-zon").value;
+      const fTahun = document.getElementById("tapis-tahun").value;
+      const fBmi = document.getElementById("tapis-bmi").value;
+      const tbody = document.getElementById("senarai-rekod");
+
+      let kiraPaparan = 0;
+      let rekodTerakhirIndividu = new Map();
+      let barisHTML = [];
+      const HAD_BARIS = 100;
+
+      for (let i = 0; i < semuaData.length; i++) {
+        const d = semuaData[i];
+        const padanCari = (d.nama || "").toLowerCase().includes(cari) || 
+                          (d.mykid || "").toLowerCase().includes(cari) || 
+                          (d.zon || "").toLowerCase().includes(cari);
+        const padanZon = fZon === "Semua" || d.zon === fZon;
+        const padanTahun = fTahun === "Semua" || d.tahun === fTahun;
+        const padanBmi = fBmi === "Semua" || d.statusBmi === fBmi;
+
+        if (padanCari && padanZon && padanTahun && padanBmi) {
+          kiraPaparan++;
+
+          // Hanya ambil kira rekod yang SAH (bukan kosong / "Tidak hadir") untuk kad statistik
+          if (adalahRekodSah(d)) {
+            const idUnik = (d.mykid || d.nama || "").trim().toLowerCase();
+            if (idUnik) {
+              const tarikhSemasa = nilaiTarikh(d.tarikhTimbang);
+              if (!rekodTerakhirIndividu.has(idUnik)) {
+                rekodTerakhirIndividu.set(idUnik, { rekod: d, masa: tarikhSemasa });
+              } else {
+                const sediaAda = rekodTerakhirIndividu.get(idUnik);
+                // Bandingkan tarikh timbang dan simpan yang paling akhir
+                if (tarikhSemasa >= sediaAda.masa) {
+                  rekodTerakhirIndividu.set(idUnik, { rekod: d, masa: tarikhSemasa });
+                }
+              }
+            }
+          }
+
+          if (barisHTML.length < HAD_BARIS) {
+            barisHTML.push(`
+              <tr>
+                <td>${d.tahun}</td>
+                <td><strong>${d.zon}</strong></td>
+                <td><strong>${d.nama}</strong></td>
+                <td>${d.mykid}</td>
+                <td>${d.etnik}</td>
+                <td>${d.jantina}</td>
+                <td>${d.tarikhLahir}</td>
+                <td>${d.tarikhMula}</td>
+                <td>${d.tarikhTutup}</td>
+                <td>${d.tarikhTimbang}</td>
+                <td>${d.umur}</td>
+                <td>${d.berat}</td>
+                <td><span class="badge ${warnaBadge(d.statusBerat)}">${d.statusBerat || '-'}</span></td>
+                <td>${d.tinggi}</td>
+                <td><span class="badge ${warnaBadge(d.statusTinggi)}">${d.statusTinggi || '-'}</span></td>
+                <td><strong>${d.bmi}</strong></td>
+                <td><span class="badge ${warnaBadge(d.statusBmi)}">${d.statusBmi || '-'}</span></td>
+              </tr>
+            `);
+          }
+        }
+      }
+
+      tbody.innerHTML = barisHTML.join("");
+
+      let kiraBerat = {}, kiraTinggi = {}, kiraBmi = {};
+      rekodTerakhirIndividu.forEach(({ rekod }) => {
+        const sBerat = (rekod.statusBerat || "Tiada Data").trim();
+        const sTinggi = (rekod.statusTinggi || "Tiada Data").trim();
+        const sBmi = (rekod.statusBmi || "Tiada Data").trim();
+
+        kiraBerat[sBerat] = (kiraBerat[sBerat] || 0) + 1;
+        kiraTinggi[sTinggi] = (kiraTinggi[sTinggi] || 0) + 1;
+        kiraBmi[sBmi] = (kiraBmi[sBmi] || 0) + 1;
+      });
+
+      const jumlahUnik = rekodTerakhirIndividu.size;
+      document.getElementById("info-had").textContent = kiraPaparan > HAD_BARIS 
+        ? `Memaparkan ${HAD_BARIS} daripada ${kiraPaparan} rekod timbangan (${jumlahUnik} kanak-kanak unik dengan rekod sah).` 
+        : `Memaparkan semua ${kiraPaparan} rekod timbangan (${jumlahUnik} kanak-kanak unik dengan rekod sah).`;
+
+      document.getElementById("stat-jumlah").textContent = jumlahUnik;
+      paparPecahan("pecahan-berat", kiraBerat);
+      paparPecahan("pecahan-tinggi", kiraTinggi);
+      paparPecahan("pecahan-bmi", kiraBmi);
+    }
+
+    function bukaModal() { document.getElementById("modal-rekod").style.display = "flex"; }
+    function tutupModal() { document.getElementById("modal-rekod").style.display = "none"; }
+
+    function kiraBmiAuto() {
+      const b = parseFloat(document.getElementById("f-berat").value);
+      const t = parseFloat(document.getElementById("f-tinggi").value);
+      if (b > 0 && t > 0) {
+        document.getElementById("f-bmi").value = (b / ((t / 100) ** 2)).toFixed(2);
+      }
+    }
+
+    async function simpanRekod(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("status-sync");
+      statusEl.textContent = "Menyimpan rekod...";
+
+      const payload = {
+        tahun: document.getElementById("f-tahun").value,
+        zon: document.getElementById("f-zon").value,
+        nama: document.getElementById("f-nama").value,
+        mykid: document.getElementById("f-mykid").value,
+        etnik: document.getElementById("f-etnik").value,
+        jantina: document.getElementById("f-jantina").value,
+        tarikhLahir: document.getElementById("f-tlahir").value,
+        tarikhMula: document.getElementById("f-tmula").value,
+        tarikhTutup: document.getElementById("f-ttutup").value,
+        tarikhTimbang: document.getElementById("f-ttimbang").value,
+        umur: document.getElementById("f-umur").value,
+        berat: document.getElementById("f-berat").value,
+        statusBerat: document.getElementById("f-s-berat").value,
+        tinggi: document.getElementById("f-tinggi").value,
+        statusTinggi: document.getElementById("f-s-tinggi").value,
+        bmi: document.getElementById("f-bmi").value,
+        statusBmi: document.getElementById("f-s-bmi").value
+      };
+
+      try {
+        await fetch(SCRIPT_URL, { 
+          method: "POST", 
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(payload) 
+        });
+        document.getElementById("borang-rekod").reset();
+        tutupModal();
+        setTimeout(() => muatData(), 1500);
+      } catch (err) {
+        alert("Gagal menyimpan rekod.");
+        statusEl.textContent = "Ralat simpanan";
+      }
+    }
+
+    muatData();
+  </script>
+</body>
+</html>
